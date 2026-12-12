@@ -1,0 +1,10 @@
+# mTLS ESTRICTO en el namespace: todo el trafico entre servicios va cifrado
+# y autenticado con certificados que Istio emite y rota solo.   [EFT]
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: catalogo
+spec:
+  mtls:
+    mode: STRICT

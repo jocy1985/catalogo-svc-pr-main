@@ -1,0 +1,21 @@
+# Politica de trafico hacia catalogo-svc   [EFT]
+# - mTLS de Istio entre sidecars
+# - balanceo por menor cantidad de peticiones
+# - outlier detection: saca de rotacion una replica que devuelve 5xx seguidos
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: catalogo-svc
+  namespace: catalogo
+spec:
+  host: catalogo-svc.catalogo.svc.cluster.local
+  trafficPolicy:
+    tls:
+      mode: ISTIO_MUTUAL
+    loadBalancer:
+      simple: LEAST_REQUEST
+    outlierDetection:
+      consecutive5xxErrors: 5
+      interval: 30s
+      baseEjectionTime: 60s
+      maxEjectionPercent: 50

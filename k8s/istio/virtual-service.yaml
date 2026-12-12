@@ -1,0 +1,20 @@
+# Resiliencia en la malla: timeout y reintentos automaticos   [EFT]
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: catalogo-svc
+  namespace: catalogo
+spec:
+  hosts:
+    - catalogo-svc.catalogo.svc.cluster.local
+  http:
+    - route:
+        - destination:
+            host: catalogo-svc.catalogo.svc.cluster.local
+            port:
+              number: 80
+      timeout: 5s
+      retries:
+        attempts: 3
+        perTryTimeout: 2s
+        retryOn: 5xx,connect-failure,reset
