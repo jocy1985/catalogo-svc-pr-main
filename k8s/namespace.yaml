@@ -4,3 +4,4 @@ metadata:
   name: catalogo
   labels:
     app.kubernetes.io/part-of: subbox
+    istio-injection: enabled   # EFT: Istio agrega un sidecar Envoy a cada pod
