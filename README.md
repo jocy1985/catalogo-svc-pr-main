@@ -284,6 +284,7 @@ Se utilizó **Claude Opus 5.5 (Anthropic, https://claude.ai)** como apoyo para:
 | Redacción asistida de la justificación técnica | sección "Justificación técnica de las decisiones" (marcada abajo) |
 | EP3: archivos de observabilidad y cumplimiento | jobs `cumplimiento` y `observabilidad` de `ci-cd.yml`, `k8s/monitoreo/`, `scripts/` |
 | EP3: documentación técnica | `docs/06_Observabilidad.md`, `docs/07_Cumplimiento.md`, sección EP3 y "Resultado de la primera ejecución" de este README |
+| EFT: Docker Hub, pruebas de aceptación, Istio, CloudWatch y políticas de aprobación | `ci-cd.yml`, `k8s/istio/`, `scripts/aceptacion.sh`, `scripts/cloudwatch.sh`, `scripts/proteger-ramas.ps1`, `docs/08_Despliegue_Seguro.md` |
 | Diagnóstico de errores del pipeline | interpretación de logs de SonarCloud y Trivy, y comandos de corrección |
 
 Todo el contenido generado fue revisado, probado en el pipeline y validado por la autora.
@@ -397,6 +398,34 @@ gates que bloquean:
    deploy a *desarrollo*) y PR #2 (`develop` → `main`, deploy a *produccion*).
 
 Detalle con enlaces a cada ejecución en [docs/07_Cumplimiento.md](docs/07_Cumplimiento.md).
+
+---
+
+# EFT — Mapa de la rúbrica del encargo
+
+> Detalle técnico del examen final en [docs/08_Despliegue_Seguro.md](docs/08_Despliegue_Seguro.md).
+
+| Etapa | Requisito | Dónde está |
+|---|---|---|
+| 1. Repositorio y branching | Ramas `main`, `develop`, `feature/*`, `hotfix/*` y su propósito | sección "Modelo de ramificación" de este README |
+| | Flujo por Pull Requests | PRs #1 (`feature/ep2-pipeline → develop`) y #2 (`develop → main`), y los PRs de la EP3/EFT |
+| 2. GitHub Actions y Docker | Dockerfile | [`Dockerfile`](Dockerfile) multi-stage, sin root |
+| | Pipeline con construcción de imágenes | job `imagen` de [`ci-cd.yml`](.github/workflows/ci-cd.yml) |
+| | Pruebas unitarias en contenedores | job `pruebas` (corre dentro de `maven:3.9-eclipse-temurin-21`) |
+| | Publicación en Docker Hub | job `imagen`, pasos "Publicar imagen en Docker Hub" (y GHCR) |
+| | Automatización en push a `develop` y PR a `main` | bloque `on:` del workflow |
+| 3. Código y seguridad | SonarQube en PRs hacia `main` | job `sonarcloud` + check "SonarCloud Code Analysis" del PR |
+| | Dependencias y secretos | Snyk (job `snyk`), Dependabot (`.github/dependabot.yml`), Gitleaks y Trivy (job `cumplimiento`) |
+| | Bloqueo ante vulnerabilidades | el `deploy` depende de todos los gates; evidencia real en [docs/07_Cumplimiento.md](docs/07_Cumplimiento.md) |
+| 4. Despliegue seguro | Kubernetes | job `orquestacion-k8s`, manifiestos en [`k8s/`](k8s/) |
+| | Istio | [`k8s/istio/`](k8s/istio/): mTLS STRICT, DestinationRule, VirtualService |
+| | AWS CloudWatch | [`scripts/cloudwatch.sh`](scripts/cloudwatch.sh): métricas, logs, alarma y dashboard |
+| | Pruebas de aceptación previas al deploy | job `aceptacion`, [`scripts/aceptacion.sh`](scripts/aceptacion.sh) |
+| | Políticas de revisión y aprobación | [`scripts/proteger-ramas.ps1`](scripts/proteger-ramas.ps1), environment `produccion` con aprobación, [`CODEOWNERS`](.github/CODEOWNERS) |
+
+**Secrets que usa el pipeline:** `SONAR_TOKEN`, `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN`,
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` (Learner Lab, se renuevan en
+cada sesión del laboratorio) y, opcional, `SNYK_TOKEN`.
 
 ## Conclusiones y reflexión individual
 

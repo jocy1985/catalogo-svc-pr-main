@@ -23,8 +23,9 @@ spec:
       labels:
         app: catalogo-svc
     spec:
+      # runAsNonRoot va a nivel de contenedor: el init container de Istio
+      # necesita root para configurar la red del sidecar.
       securityContext:
-        runAsNonRoot: true
         runAsUser: 10001
         runAsGroup: 10001
         seccompProfile:
@@ -44,6 +45,7 @@ spec:
               cpu: 500m
               memory: 512Mi
           securityContext:
+            runAsNonRoot: true
             allowPrivilegeEscalation: false
             capabilities:
               drop: ["ALL"]
